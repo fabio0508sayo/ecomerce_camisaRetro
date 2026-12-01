@@ -1,0 +1,421 @@
+@baseUrl = http://localhost:3000
+
+### =========================================================
+### 1. ROTAS PÚBLICAS (SEM AUTENTICAÇÃO)
+### =========================================================
+
+### Verificar Status da API
+GET {{baseUrl}}/
+
+### Cadastrar Novo Usuário (Cliente ou Admin - CPF válido matematicamente)
+# @name cadastrarUsuario
+POST {{baseUrl}}/usuario
+Content-Type: application/json
+
+{
+  "nome": "Carlos Alberto Torres",
+  "email": "carlos.torres@retrofutebol.com",
+  "senha": "SenhaForte@123",
+  "cpf": "52998224725",
+  "telefone": "47999998888",
+  "cep": "88220000",
+  "rua": "Avenida Nereu Ramos",
+  "numero": "1500",
+  "complemento": "Apto 302",
+  "bairro": "Centro",
+  "cidade": "Itapema",
+  "uf": "SC",
+  "perfil": "ADMIN"
+}
+
+### Login e Geração de Token JWT
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "carlos.torres@retrofutebol.com",
+  "senha": "SenhaForte@123"
+}
+
+### Captura automática do Token JWT retornado no login acima
+@token = {{login.response.body.token}}
+
+### Listar Todos os Produtos (Público)
+GET {{baseUrl}}/produtos
+
+### Consultar Produto por ID (Público)
+GET {{baseUrl}}/produto/1
+
+### Consultar Produto por Nome (Público)
+GET {{baseUrl}}/produto/nome/Brasil
+
+### Listar Todas as Categorias (Público)
+GET {{baseUrl}}/categorias
+
+### Consultar Categoria por ID (Público)
+GET {{baseUrl}}/categoria/1
+
+### Consultar Categoria por Nome (Público)
+GET {{baseUrl}}/categoria/nome/Seleções
+
+
+### =========================================================
+### 2. TESTE DE SEGURANÇA (ROTA PRIVADA SEM TOKEN -> HTTP 401)
+### =========================================================
+
+### Tentar acessar rota privada sem token (Deve retornar 401 Unauthorized)
+GET {{baseUrl}}/usuarios
+
+
+### =========================================================
+### 3. ROTAS PRIVADAS - USUÁRIOS (EXIGE BEARER TOKEN)
+### =========================================================
+
+### Listar Todos os Usuários
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+
+### Consultar Usuário por ID
+GET {{baseUrl}}/usuario/1
+Authorization: Bearer {{token}}
+
+### Consultar Usuário por Nome
+GET {{baseUrl}}/usuario/nome/Carlos
+Authorization: Bearer {{token}}
+
+### Atualizar Usuário Completo (PUT)
+PUT {{baseUrl}}/usuario/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Carlos Alberto Torres Atualizado",
+  "email": "carlos.torres@retrofutebol.com",
+  "telefone": "47988887777",
+  "cep": "88220000",
+  "rua": "Avenida Nereu Ramos",
+  "numero": "1550",
+  "complemento": "Bloco B",
+  "bairro": "Centro",
+  "cidade": "Itapema",
+  "uf": "SC",
+  "perfil": "ADMIN"
+}
+
+### Atualizar Usuário Parcial (PATCH)
+PATCH {{baseUrl}}/usuario/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "telefone": "47977776666"
+}
+
+
+### =========================================================
+### 4. ROTAS PRIVADAS - CATEGORIAS
+### =========================================================
+
+### Cadastrar Nova Categoria
+# @name cadastrarCategoria
+POST {{baseUrl}}/categoria
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Seleções Clássicas",
+  "descricao": "Camisas históricas de seleções campeãs do mundo"
+}
+
+### Atualizar Categoria Completo (PUT)
+PUT {{baseUrl}}/categoria/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Seleções Históricas",
+  "descricao": "Mantros clássicos de Copas do Mundo"
+}
+
+### Atualizar Categoria Parcial (PATCH)
+PATCH {{baseUrl}}/categoria/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "descricao": "Coleção especial de seleções históricas"
+}
+
+
+### =========================================================
+### 5. ROTAS PRIVADAS - PRODUTOS (CAMISAS RETRÔ)
+### =========================================================
+
+### Cadastrar Novo Produto
+# @name cadastrarProduto
+POST {{baseUrl}}/produto
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Camisa Brasil 1994 Tetracampeão",
+  "descricao": "Modelo clássico amarelo utilizado na Copa dos EUA em 1994",
+  "time": "Seleção Brasileira",
+  "temporada": "1994",
+  "preco": 279.90,
+  "corPrimaria": "#facc15",
+  "corSecundaria": "#15803d",
+  "padrao": "LISA",
+  "imagemUrl": null,
+  "destaque": true,
+  "idCategoria": 1
+}
+
+### Atualizar Produto Completo (PUT)
+PUT {{baseUrl}}/produto/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Camisa Brasil 1994 Tetracampeão Edição Especial",
+  "descricao": "Modelo clássico amarelo com detalhes em verde",
+  "time": "Seleção Brasileira",
+  "temporada": "1994",
+  "preco": 289.90,
+  "corPrimaria": "#facc15",
+  "corSecundaria": "#15803d",
+  "padrao": "LISA",
+  "imagemUrl": null,
+  "destaque": true,
+  "idCategoria": 1
+}
+
+### Atualizar Produto Parcial (PATCH - Alteração de Preço)
+PATCH {{baseUrl}}/produto/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "preco": 259.90
+}
+
+
+### =========================================================
+### 6. ROTAS PRIVADAS - ESTOQUE
+### =========================================================
+
+### Cadastrar Saldo de Estoque por Tamanho
+POST {{baseUrl}}/estoque
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idProduto": 1,
+  "tamanho": "G",
+  "quantidade": 20
+}
+
+### Listar Todos os Registros de Estoque
+GET {{baseUrl}}/estoques
+Authorization: Bearer {{token}}
+
+### Consultar Estoque por ID
+GET {{baseUrl}}/estoque/1
+Authorization: Bearer {{token}}
+
+### Atualizar Estoque Completo (PUT)
+PUT {{baseUrl}}/estoque/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idProduto": 1,
+  "tamanho": "G",
+  "quantidade": 18
+}
+
+### Atualizar Estoque Parcial (PATCH)
+PATCH {{baseUrl}}/estoque/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "quantidade": 15
+}
+
+
+### =========================================================
+### 7. ROTAS PRIVADAS - PEDIDOS E ITENS DO PEDIDO
+### =========================================================
+
+### Finalizar Novo Pedido (Deduz Estoque Automaticamente)
+POST {{baseUrl}}/pedido
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idUsuario": 1,
+  "subtotal": 259.90,
+  "percentualDesconto": 5,
+  "desconto": 13.00,
+  "frete": 0,
+  "total": 246.90,
+  "formaPagamento": "PIX",
+  "itens": [
+    {
+      "idProduto": 1,
+      "tamanho": "G",
+      "quantidade": 1,
+      "precoUnit": 259.90
+    }
+  ]
+}
+
+### Listar Todos os Pedidos
+GET {{baseUrl}}/pedidos
+Authorization: Bearer {{token}}
+
+### Consultar Pedido por ID
+GET {{baseUrl}}/pedido/1
+Authorization: Bearer {{token}}
+
+### Atualizar Status do Pedido (PUT)
+PUT {{baseUrl}}/pedido/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "CONFIRMADO"
+}
+
+### Atualizar Status do Pedido Parcial (PATCH)
+PATCH {{baseUrl}}/pedido/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "CONFIRMADO"
+}
+
+### Adicionar Item em um Pedido Existente (POST /item-pedido)
+POST {{baseUrl}}/item-pedido
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idPedido": 1,
+  "idProduto": 1,
+  "tamanho": "G",
+  "quantidade": 1,
+  "precoUnit": 259.90
+}
+
+### Listar Itens de Pedido
+GET {{baseUrl}}/itens-pedido
+Authorization: Bearer {{token}}
+
+### Consultar Item de Pedido por ID
+GET {{baseUrl}}/item-pedido/1
+Authorization: Bearer {{token}}
+
+### Atualizar Item de Pedido (PUT)
+PUT {{baseUrl}}/item-pedido/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "quantidade": 2
+}
+
+### Atualizar Item de Pedido Parcial (PATCH)
+PATCH {{baseUrl}}/item-pedido/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "quantidade": 1
+}
+
+
+### =========================================================
+### 8. ROTAS PRIVADAS - ENTREGAS
+### =========================================================
+
+### Cadastrar Entrega Vinculada ao Pedido
+POST {{baseUrl}}/entrega
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idPedido": 1,
+  "cep": "88220000",
+  "rua": "Avenida Nereu Ramos",
+  "numero": "1500",
+  "complemento": "Apto 302",
+  "bairro": "Centro",
+  "cidade": "Itapema",
+  "uf": "SC",
+  "status": "PREPARANDO",
+  "codigoRastreio": "BR123456789SP"
+}
+
+### Listar Todas as Entregas
+GET {{baseUrl}}/entregas
+Authorization: Bearer {{token}}
+
+### Consultar Entrega por ID
+GET {{baseUrl}}/entrega/1
+Authorization: Bearer {{token}}
+
+### Atualizar Entrega Completo (PUT)
+PUT {{baseUrl}}/entrega/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "EM_TRANSITO",
+  "codigoRastreio": "BR987654321SC"
+}
+
+### Atualizar Entrega Parcial (PATCH)
+PATCH {{baseUrl}}/entrega/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "ENTREGUE"
+}
+
+
+### =========================================================
+### 9. ROTAS DE EXCLUSÃO (DELETE - TESTAR AO FINAL)
+### =========================================================
+
+### Excluir Entrega
+DELETE {{baseUrl}}/entrega/1
+Authorization: Bearer {{token}}
+
+### Excluir Item do Pedido
+DELETE {{baseUrl}}/item-pedido/1
+Authorization: Bearer {{token}}
+
+### Excluir Pedido
+DELETE {{baseUrl}}/pedido/1
+Authorization: Bearer {{token}}
+
+### Excluir Estoque
+DELETE {{baseUrl}}/estoque/1
+Authorization: Bearer {{token}}
+
+### Excluir Produto
+DELETE {{baseUrl}}/produto/1
+Authorization: Bearer {{token}}
+
+### Excluir Categoria
+DELETE {{baseUrl}}/categoria/1
+Authorization: Bearer {{token}}
+
+### Excluir Usuário
+DELETE {{baseUrl}}/usuario/1
+Authorization: Bearer {{token}}

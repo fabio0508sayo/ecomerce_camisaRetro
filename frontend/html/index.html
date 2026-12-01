@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja Retrô Futebol - E-commerce</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- VÍDEO DE INTRODUÇÃO -->
+    <div id="intro-video">
+        <video id="video-gol" playsinline onended="fecharIntro()">
+            <source src="../video/gol.mp4" type="video/mp4">
+        </video>
+        <div id="overlay-play" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.65);z-index:10001;cursor:pointer;" onclick="comecarVideoComSom()">
+            <button type="button" style="background:#1b4332;color:#fff;border:2px solid #fff;padding:14px 28px;border-radius:8px;font-size:1.1rem;font-weight:bold;cursor:pointer;">
+                ▶ Entrar na RetrôFutebol
+            </button>
+        </div>
+        <div class="controles-intro">
+            <button onclick="ativarSom()">Ligar/Desligar Som</button>
+            <button onclick="fecharIntro()">Pular Intro ➔</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">RetrôFutebol</div>
+        <nav>
+            <button onclick="mostrarSecao('vitrine')">Vitrine</button>
+            <button onclick="mostrarSecao('carrinho')">Carrinho (<span id="qtd-carrinho">0</span>)</button>
+            <button id="btn-meus-pedidos" class="oculto" onclick="mostrarSecao('meus-pedidos')">Meus Pedidos</button>
+            <button id="btn-perfil" class="oculto" onclick="mostrarSecao('perfil')">Meu Perfil</button>
+            <button id="btn-admin" class="oculto" onclick="mostrarSecao('admin')">Painel Admin</button>
+            <button id="btn-login" onclick="mostrarSecao('auth')">Entrar / Cadastrar</button>
+            <button id="btn-sair" class="oculto" onclick="logout()">Sair (<span id="nome-usuario"></span>)</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- SEÇÃO 1: VITRINE DE PRODUTOS -->
+        <section id="sec-vitrine" class="secao">
+            <div class="filtros">
+                <input type="text" id="busca-nome" placeholder="Buscar camisa por nome ou time..." oninput="filtrarProdutos()">
+                <select id="filtro-categoria" onchange="filtrarProdutos()">
+                    <option value="">Todas as Categorias</option>
+                </select>
+            </div>
+            <div id="lista-produtos" class="grid-produtos"></div>
+        </section>
+
+        <!-- SEÇÃO 2: CARRINHO E CHECKOUT -->
+        <section id="sec-carrinho" class="secao oculto">
+            <h2>Meu Carrinho</h2>
+            <div id="itens-carrinho"></div>
+            <div class="resumo-carrinho">
+                <p style="font-size:0.85rem;color:#15803d;margin-bottom:8px;">
+                    🎁 <strong>Regra de Desconto:</strong> 10% OFF para compras acima de R$ 500,00 ou 5% OFF pagando no PIX!
+                </p>
+                <p><strong>Subtotal:</strong> R$ <span id="subtotal-carrinho">0.00</span></p>
+                <p style="color:#15803d;"><strong>Desconto (<span id="perc-desconto-carrinho">0</span>%):</strong> - R$ <span id="valor-desconto-carrinho">0.00</span></p>
+                <p style="font-size:1.15rem;"><strong>Total Final:</strong> R$ <span id="total-carrinho">0.00</span></p>
+                <label>Forma de Pagamento:
+                    <select id="forma-pagamento" onchange="renderizarCarrinho()">
+                        <option value="PIX">PIX (5% OFF)</option>
+                        <option value="CARTAO">Cartão de Crédito</option>
+                        <option value="BOLETO">Boleto</option>
+                    </select>
+                </label>
+                <button class="btn-primario" onclick="finalizarPedido()">Finalizar Compra</button>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: MEUS PEDIDOS E ENTREGAS (CLIENTE) -->
+        <section id="sec-meus-pedidos" class="secao oculto">
+            <h2>Meus Pedidos e Entregas</h2>
+            <div id="lista-meus-pedidos" class="grid-auth"></div>
+        </section>
+
+        <!-- SEÇÃO 4: MEU PERFIL (EDITAR / EXCLUIR CONTA) -->
+        <section id="sec-perfil" class="secao oculto">
+            <h2>Meu Perfil</h2>
+            <div class="grid-auth">
+                <form id="form-perfil" class="card-form">
+                    <h3>Meus Dados</h3>
+                    <input type="text" id="perf-nome" placeholder="Nome completo" required>
+                    <input type="email" id="perf-email" placeholder="E-mail" required>
+                    <input type="text" id="perf-telefone" placeholder="Telefone" required>
+                    <input type="text" id="perf-cep" placeholder="CEP" maxlength="8" required>
+                    <input type="text" id="perf-rua" placeholder="Rua" required>
+                    <input type="text" id="perf-numero" placeholder="Número" required>
+                    <input type="text" id="perf-complemento" placeholder="Complemento">
+                    <input type="text" id="perf-bairro" placeholder="Bairro" required>
+                    <input type="text" id="perf-cidade" placeholder="Cidade" required>
+                    <input type="text" id="perf-uf" placeholder="UF" maxlength="2" required>
+                    <button type="submit" class="btn-primario">Salvar Alterações</button>
+                    <button type="button" class="btn-excluir" onclick="excluirMinhaConta()">Excluir Minha Conta</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: LOGIN E CADASTRO -->
+        <section id="sec-auth" class="secao oculto">
+            <div class="grid-auth">
+                <form id="form-login" class="card-form">
+                    <h3>Login</h3>
+                    <input type="email" id="login-email" placeholder="E-mail" required>
+                    <input type="password" id="login-senha" placeholder="Senha" required>
+                    <button type="submit" class="btn-primario">Entrar</button>
+                </form>
+
+                <form id="form-cadastro" class="card-form">
+                    <h3>Criar Conta</h3>
+                    <input type="text" id="cad-nome" placeholder="Nome completo" required>
+                    <input type="email" id="cad-email" placeholder="E-mail" required>
+                    <input type="password" id="cad-senha" placeholder="Senha" required>
+                    <input type="text" id="cad-cpf" placeholder="CPF (apenas 11 números)" maxlength="11" required>
+                    <input type="text" id="cad-telefone" placeholder="Telefone" required>
+                    <input type="text" id="cad-cep" placeholder="CEP (8 dígitos - busca automática)" maxlength="8" onblur="buscarCEP()" required>
+                    <input type="text" id="cad-rua" placeholder="Rua" required>
+                    <input type="text" id="cad-numero" placeholder="Número" required>
+                    <input type="text" id="cad-complemento" placeholder="Complemento">
+                    <input type="text" id="cad-bairro" placeholder="Bairro" required>
+                    <input type="text" id="cad-cidade" placeholder="Cidade" required>
+                    <input type="text" id="cad-uf" placeholder="UF (ex: SC)" maxlength="2" required>
+                    <button type="submit" class="btn-primario">Cadastrar</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: PAINEL ADMIN COMPLETO (CRUD DAS 7 ENTIDADES + RELATÓRIOS) -->
+        <section id="sec-admin" class="secao oculto">
+            <h2>Painel Administrativo - CRUD Completo & Relatórios</h2>
+            
+            <div class="tabs-admin">
+                <button class="tab-btn ativo" onclick="mudarAbaAdmin('produtos', this)">1. Camisas</button>
+                <button class="tab-btn" onclick="mudarAbaAdmin('categorias', this)">2. Categorias</button>
+                <button class="tab-btn" onclick="mudarAbaAdmin('estoques', this)">3. Estoques</button>
+                <button class="tab-btn" onclick="mudarAbaAdmin('pedidos', this)">4. Pedidos & Entregas</button>
+                <button class="tab-btn" onclick="mudarAbaAdmin('usuarios', this)">5. Usuários</button>
+                <button class="tab-btn" onclick="mudarAbaAdmin('relatorios', this)">6. Relatórios (Gráficos)</button>
+            </div>
+
+            <!-- ABA 1: PRODUTOS -->
+            <div id="aba-produtos" class="aba-admin">
+                <div class="grid-auth">
+                    <form id="form-produto" class="card-form">
+                        <h3 id="titulo-form-produto">Nova Camisa</h3>
+                        <input type="hidden" id="prod-id">
+                        <input type="text" id="prod-nome" placeholder="Nome da Camisa" required>
+                        <input type="text" id="prod-desc" placeholder="Descrição da camisa">
+                        <input type="text" id="prod-time" placeholder="Time / Seleção" required>
+                        <input type="text" id="prod-temporada" placeholder="Temporada (ex: 1970)" required>
+                        <input type="number" step="0.01" id="prod-preco" placeholder="Preço (ex: 249.90)" required>
+                        <div class="linha-cores">
+                            <label>Cor 1: <input type="color" id="prod-cor1" value="#FFDF00"></label>
+                            <label>Cor 2: <input type="color" id="prod-cor2" value="#009C3B"></label>
+                        </div>
+                        <select id="prod-padrao">
+                            <option value="LISA">Lisa</option>
+                            <option value="LISTRAS">Listras</option>
+                            <option value="FAIXAS">Faixas</option>
+                            <option value="DIAGONAL">Diagonal</option>
+                            <option value="METADES">Metades</option>
+                        </select>
+                        <input type="text" id="prod-img" placeholder="URL da imagem ou ../img/foto.png (opcional)">
+                        <select id="prod-categoria" required></select>
+                        <button type="submit" id="btn-salvar-produto" class="btn-primario">Cadastrar Camisa</button>
+                        <button type="button" id="btn-cancelar-edicao" class="btn-secundario oculto" onclick="cancelarEdicaoProduto()">Cancelar Edição</button>
+                    </form>
+
+                    <div class="card-form">
+                        <h3>Consultar Camisa por ID</h3>
+                        <input type="number" id="busca-id-produto" placeholder="Digite o ID da camisa (ex: 1)">
+                        <button type="button" class="btn-primario" onclick="consultarPorId('produto', 'busca-id-produto', 'res-id-produto')">Consultar</button>
+                        <button type="button" class="btn-excluir" onclick="limparConsulta('busca-id-produto', 'res-id-produto')">Limpar</button>
+                        <div id="res-id-produto"></div>
+                    </div>
+                </div>
+
+                <div class="box-tabela">
+                    <h3>Camisas Cadastradas</h3>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Visual</th>
+                                    <th>Nome</th>
+                                    <th>Time / Ano</th>
+                                    <th>Preço</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-admin-produtos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: CATEGORIAS -->
+            <div id="aba-categorias" class="aba-admin oculto">
+                <div class="grid-auth">
+                    <form id="form-categoria" class="card-form">
+                        <h3 id="titulo-form-categoria">Nova Categoria</h3>
+                        <input type="hidden" id="cat-id">
+                        <input type="text" id="cat-nome" placeholder="Nome da Categoria" required>
+                        <input type="text" id="cat-desc" placeholder="Descrição">
+                        <button type="submit" id="btn-salvar-cat" class="btn-primario">Salvar Categoria</button>
+                        <button type="button" id="btn-cancelar-cat" class="btn-secundario oculto" onclick="cancelarEdicaoCategoria()">Cancelar Edição</button>
+                    </form>
+
+                    <div class="card-form">
+                        <h3>Consultar Categoria por ID</h3>
+                        <input type="number" id="busca-id-categoria" placeholder="Digite o ID da categoria (ex: 1)">
+                        <button type="button" class="btn-primario" onclick="consultarPorId('categoria', 'busca-id-categoria', 'res-id-categoria')">Consultar</button>
+                        <button type="button" class="btn-excluir" onclick="limparConsulta('busca-id-categoria', 'res-id-categoria')">Limpar</button>
+                        <div id="res-id-categoria"></div>
+                    </div>
+                </div>
+
+                <div class="box-tabela">
+                    <h3>Categorias Cadastradas</h3>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Descrição</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-admin-categorias"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 3: ESTOQUES -->
+            <div id="aba-estoques" class="aba-admin oculto">
+                <div class="grid-auth">
+                    <form id="form-estoque" class="card-form">
+                        <h3>Adicionar / Atualizar Estoque</h3>
+                        <select id="est-produto" required></select>
+                        <select id="est-tamanho">
+                            <option value="P">P</option>
+                            <option value="M">M</option>
+                            <option value="G">G</option>
+                            <option value="GG">GG</option>
+                        </select>
+                        <input type="number" id="est-qtd" placeholder="Quantidade" min="0" required>
+                        <button type="submit" class="btn-primario">Salvar Estoque</button>
+                    </form>
+
+                    <div class="card-form">
+                        <h3>Consultar Estoque por ID</h3>
+                        <input type="number" id="busca-id-estoque" placeholder="Digite o ID do estoque (ex: 1)">
+                        <button type="button" class="btn-primario" onclick="consultarPorId('estoque', 'busca-id-estoque', 'res-id-estoque')">Consultar</button>
+                        <button type="button" class="btn-excluir" onclick="limparConsulta('busca-id-estoque', 'res-id-estoque')">Limpar</button>
+                        <div id="res-id-estoque"></div>
+                    </div>
+                </div>
+
+                <div class="box-tabela">
+                    <h3>Controle de Estoque por Camisa</h3>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID Estoque</th>
+                                    <th>Camisa</th>
+                                    <th>Tamanho</th>
+                                    <th>Quantidade</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-admin-estoques"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 4: PEDIDOS, ITENS DO PEDIDO E ENTREGAS -->
+            <div id="aba-pedidos" class="aba-admin oculto">
+                <div class="grid-auth">
+                    <div class="card-form">
+                        <h3>Consultar por ID (Pedido, Item ou Entrega)</h3>
+                        <select id="tipo-busca-pedido">
+                            <option value="pedido">Pedido (codPedido)</option>
+                            <option value="item-pedido">Item do Pedido (codItem)</option>
+                            <option value="entrega">Entrega (codEntrega)</option>
+                        </select>
+                        <input type="number" id="busca-id-pedido" placeholder="Digite o ID">
+                        <button type="button" class="btn-primario" onclick="consultarPorId(document.getElementById('tipo-busca-pedido').value, 'busca-id-pedido', 'res-id-pedido')">Consultar</button>
+                        <button type="button" class="btn-excluir" onclick="limparConsulta('busca-id-pedido', 'res-id-pedido')">Limpar</button>
+                        <div id="res-id-pedido"></div>
+                    </div>
+                </div>
+
+                <div class="box-tabela">
+                    <h3>Todos os Pedidos (Com Itens e Entrega)</h3>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pedido #</th>
+                                    <th>Cliente</th>
+                                    <th>Itens Comprados</th>
+                                    <th>Total / Pagamento</th>
+                                    <th>Status Pedido</th>
+                                    <th>Entrega & Rastreio</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-admin-pedidos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 5: USUÁRIOS -->
+            <div id="aba-usuarios" class="aba-admin oculto">
+                <div class="grid-auth">
+                    <div class="card-form">
+                        <h3>Consultar Usuário por ID</h3>
+                        <input type="number" id="busca-id-usuario" placeholder="Digite o ID do usuário (ex: 1)">
+                        <button type="button" class="btn-primario" onclick="consultarPorId('usuario', 'busca-id-usuario', 'res-id-usuario')">Consultar</button>
+                        <button type="button" class="btn-excluir" onclick="limparConsulta('busca-id-usuario', 'res-id-usuario')">Limpar</button>
+                        <div id="res-id-usuario"></div>
+                    </div>
+                </div>
+
+                <div class="box-tabela">
+                    <h3>Usuários Cadastrados</h3>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>E-mail</th>
+                                    <th>Cidade / UF</th>
+                                    <th>Perfil</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-admin-usuarios"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 6: RELATÓRIOS GERENCIAIS (CHART.JS) -->
+            <div id="aba-relatorios" class="aba-admin oculto">
+                <div class="grid-auth">
+                    <div class="card-form">
+                        <h3>Relatório 1: Vendas por Categoria (R$)</h3>
+                        <canvas id="grafico-vendas-categoria"></canvas>
+                    </div>
+                    <div class="card-form">
+                        <h3>Relatório 2: Estoque Total por Camisa (Unidades)</h3>
+                        <canvas id="grafico-estoque-produtos"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="../js/app.js"></script>
+</body>
+</html>
