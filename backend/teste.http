@@ -13,15 +13,15 @@ POST {{baseUrl}}/usuario
 Content-Type: application/json
 
 {
-  "nome": "Carlos Alberto Torres",
-  "email": "carlos.torres@retrofutebol.com",
-  "senha": "SenhaForte@123",
-  "cpf": "52998224725",
+
+"nome": "Administrador RetrôFutebol",
+  "email": "admin@retrofutebol.com",
+  "senha": "Admin@123",
+  "cpf": "11144477735",
   "telefone": "47999998888",
   "cep": "88220000",
   "rua": "Avenida Nereu Ramos",
   "numero": "1500",
-  "complemento": "Apto 302",
   "bairro": "Centro",
   "cidade": "Itapema",
   "uf": "SC",

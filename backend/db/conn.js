@@ -2,7 +2,9 @@ const {Sequelize}=require('sequelize')
 
 const db = new Sequelize('ecomerce_futebol','root','senai',{
     dialect:'mysql',
-    port:3306,
+    dialectOptions: {
+        allowPublicKeyRetrieval: true
+    },
     host:'localhost'
 })
 module.exports=db
